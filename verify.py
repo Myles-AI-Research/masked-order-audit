@@ -3,10 +3,21 @@ from collections import Counter, defaultdict
 from functools import cache
 from itertools import permutations
 from math import log, sqrt, isclose
+from pathlib import Path
 from random import Random
 from struct import pack, unpack
 from envelope import envelope, exact, upper
 from audit import orders, summary
+
+
+def paper_rows(name):
+    """Read the plain data cells between the rules of a labelled LaTeX table."""
+    tex = Path(__file__).with_name("paper.tex").read_text(encoding="utf8")
+    tables = [part.split(r'\end{table}', 1)[0] for part in tex.split(r'\begin{table}')[1:]]
+    table, = [part for part in tables if r'\label{tab:' + name + '}' in part]
+    data = table.split(r'\midrule', 1)[1].split(r'\bottomrule', 1)[0]
+    return [tuple(cell.strip() for cell in row.split('&'))
+            for row in data.split(r'\\') if row.strip()]
 
 
 def actions(n, h, s):
@@ -218,12 +229,10 @@ def comparison(n,h,anchor,scale=1000,unequal=False):
         assert law(range(n))[1]<1e-12
     print(f'n={n} h={h} anchor={int(anchor)} scale={scale} W={W} KL={adapt:.8f}/{max(fixed):.8f} '
           f'TV={tv:.8f}/{max(ftv):.8f} gap={min(margin):.3g} fp16-ties={ties}/{len(margin)}')
-    from pathlib import Path
-    paper = Path(__file__).with_name('paper.typ').read_text(encoding='utf8')
     if scale==1000:
         fields = [str(h),'Own' if anchor else 'External',str(W)] + [
             f'{z:.6f}' for z in (adapt,max(fixed),tv,max(ftv))]
-        assert ','.join('['+v+']' for v in fields) in paper
+        assert tuple(fields) in paper_rows('six'), fields
     if h==n-1 and not anchor and scale==1000:
         sampling(n,h,P,ref,model,tests,greedy,adapt)
 
@@ -275,6 +284,15 @@ def sampling(n,h,P,ref,model,tests,greedy,adapt):
     # Test-specific fact, on any word at most one anomalous edge applies.
     sharp = shared+L*sqrt(log(1/alpha)/(2*N))
     assert isclose(shared,replay[0],abs_tol=1e-11) and isclose(sum(total),shared,abs_tol=1e-11)
+    expected = []
+    for method, tag, estimate in [('Nine tests, sum', 'whole', sum(total)),
+                                  ('Cached path maximum', 'cache', best_path),
+                                  ('Four direct policies', 'replay', replay[0])]:
+        assert count[tag] % N == 0
+        suffix = ' for confidence' if tag == 'replay' else ''
+        expected.append((method, str(count[tag] // N), f'{count[tag]:,}',
+                         f'{estimate:.6f}' + suffix))
+    assert paper_rows('calls') == expected, expected
     print(f'N={N} simulated table calls {dict(count)} per-word masks={len(masks)} '
           f'replay={[round(r,7) for r in replay]} truth={adapt:.7f}')
     print(f'W*max={W*max(total):.7f} sum={sum(total):.7f} '
@@ -315,17 +333,17 @@ if __name__=='__main__':
         for h in range(n+2):
             for anchor in [False,True]:
                 check_graph(n,h,anchor)
-    from pathlib import Path
-    paper = Path(__file__).with_name("paper.typ").read_text(encoding="utf8")
+    assert len(paper_rows('six')) == 6
+    assert len(paper_rows('headline')) == 3
     for label,h,anchor in [('Physical neighbor',1,False),
                            ('Second blank',21,False),
                            ('Second blank, own L2R reference',21,True)]:
         info = summary(22,h,anchor)
-        row = ','.join('['+str(x)+']' for x in [label,info['sharp_factor'],
-                      info['score_orders'],info['mask_orders']])
-        assert row in paper
+        row = (label, str(info['sharp_factor']), str(info['score_orders']),
+               str(info['mask_orders']))
+        assert row in paper_rows('headline'), row
         assert info['mask_orders']==len(lists(22,h,anchor,True))
-    print('Abstract table matched the order lists.')
+    print('Table 1 matched the order lists.')
     missed()
     lookahead()
     print('500 graph and interface checks passed. Deleted-test witnesses passed.')
