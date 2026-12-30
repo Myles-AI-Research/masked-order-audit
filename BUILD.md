@@ -1,6 +1,6 @@
 # Rebuild the paper
 
-The [LaTeX source](paper.tex) uses the [official JMLR style](https://github.com/JmlrOrg/jmlr-style-file/blob/f413f638b407af76074813f8f88a82a7a5a81e9d/jmlr2e.sty) in preprint mode. This is an independent manuscript. The format implies no submission, acceptance or endorsement. Artifact v1.1.1 retypesets paper v1.0 with its mathematical content and statement numbering intact. The historical [Typst source](paper.typ) corresponds to the [earlier PDF](https://github.com/Myles-Li/masked-order-audit/blob/v1.1.0/paper.pdf).
+The [LaTeX source](paper.tex) uses the [official JMLR style](https://github.com/JmlrOrg/jmlr-style-file/blob/f413f638b407af76074813f8f88a82a7a5a81e9d/jmlr2e.sty) in preprint mode. This is an independent manuscript. The format implies no submission, acceptance or endorsement. Artifact v1.1.1 retypesets paper v1.0 with its mathematical content and statement numbering intact. The historical [Typst source](paper.typ) corresponds to the [earlier PDF](https://github.com/Myles-AI-Research/masked-order-audit/blob/v1.1.0/paper.pdf).
 
 ## From a clean checkout
 
