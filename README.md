@@ -1,5 +1,7 @@
 # Optimal Fixed-Order Audits for Adaptive Masked Generation
 
+[简体中文](README.zh.md)
+
 A generator has filled positions 1, 2 and 4. Can it skip the blank at 3 and fill 5? That small change in the rules changes how many fixed orders you need to test.
 
 **At 22 binary positions, allowing that skip raises the minimum from 3 to 121 fixed orders.** We fix the first draw at position 1, use one shared table and compare the final output distribution with a strictly positive external reference P. Each test returns one exact forward KL score for a complete order.
